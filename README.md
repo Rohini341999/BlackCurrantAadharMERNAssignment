@@ -62,9 +62,12 @@ BlackCurrantMERNAadharAssignment/
 ```bash
 cd BlackCurrantMERNAadharAssignment/backend
 npm install
-# replace the hardcoded Mongo URI with your own connection string
-node index.js          # http://localhost:3001
+cp .env.example .env     # fill in MongoDB URI, JWT secret, admin login
+node index.js            # http://localhost:3001
 ```
+
+The API exits at startup if any required variable is missing, so there are no
+fallback credentials baked into the code.
 
 **Frontend**
 
@@ -79,13 +82,14 @@ npm start              # http://localhost:3000
 This was a learning assignment and the original code contains several issues that must
 be fixed before any real deployment:
 
-- A MongoDB Atlas connection string is hardcoded in `backend/index.js`.
-- Admin credentials and the JWT secret are hardcoded.
+- A MongoDB Atlas connection string, JWT secret, and admin password were committed in
+  earlier versions. **Rotate those credentials** if you cloned the old history; the
+  files have been removed, but git history still contains them.
 - The JWT payload includes the password hash.
 - Validation and rate limiting are missing.
 
-Move secrets to environment variables, rotate the database user, and use a proper auth
-flow before sharing a live demo.
+Configuration now comes from environment variables (`.env`, ignored by git). Use a
+proper auth flow and rotate the database user before sharing a live demo.
 
 ## Author
 

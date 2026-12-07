@@ -1,17 +1,25 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const dotenv = require("dotenv");
 const bcrypt = require("bcrypt");
 const cors = require("cors");
 const data = require("./data.json");
 const AadharCreationModel = require("./models/AadharCreationModel");
 
+dotenv.config();
+
 const app = express();
 app.use(express.json());
 app.use(cors());
 
-mongoose.connect(
-  "mongodb+srv://Rohini341999:Js75saYRZkYKhtMj@aadharassignment.ujodf9p.mongodb.net/?retryWrites=true&w=majority"
-);
+const required = ["MONGODB_URI", "JWT_SECRET", "ADMIN_USERNAME", "ADMIN_PASSWORD"];
+const missing = required.filter((key) => !process.env[key]);
+if (missing.length) {
+  console.error(`Missing environment variables: ${missing.join(", ")}. Copy .env.example to .env.`);
+  process.exit(1);
+}
+
+mongoose.connect(process.env.MONGODB_URI);
 
 function generateRandomIntegerInRange(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -65,7 +73,7 @@ app.post("/userLogin", async (req, res) => {
         emailAddress: user.email,
         password: user.password,
       },
-      "secret123"
+      process.env.JWT_SECRET
     );
     return res.json({ status: "ok", user: token });
   } else {
@@ -74,7 +82,10 @@ app.post("/userLogin", async (req, res) => {
 });
 
 app.post("/adminLogin", (req, res) => {
-  if (req.body.adminUsername === "roha" && req.body.adminPassword == "Roha")
+  if (
+    req.body.adminUsername === process.env.ADMIN_USERNAME &&
+    req.body.adminPassword === process.env.ADMIN_PASSWORD
+  )
     console.log(req.statusCode, "req.statuscode", req.body, req.statusMessage);
   res.json(req.statusCode);
 });
